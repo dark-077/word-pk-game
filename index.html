@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>英语单词PK大擂台</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Noto+Sans+SC:wght@400;500;700;900&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --p1: #ff3b5c;
+  --p1-glow: #ff3b5c80;
+  --p1-bg: #ff3b5c15;
+  --p2: #00c6ff;
+  --p2-glow: #00c6ff80;
+  --p2-bg: #00c6ff15;
+  --p3: #00e676;
+  --p3-glow: #00e67680;
+  --p3-bg: #00e67615;
+  --p4: #ff9100;
+  --p4-glow: #ff910080;
+  --p4-bg: #ff910015;
+  --bg: #0a0a14;
+  --surface: #12122a;
+  --surface2: #1a1a3a;
+  --text: #e8e8f0;
+  --text-dim: #8888a0;
+  --gold: #ffd700;
+  --gold-glow: #ffd70060;
+}
+
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  font-family: 'Noto Sans SC', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  user-select: none;
+}
+
+/* ============ SCREENS ============ */
+.screen {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+.screen.hidden {
+  opacity: 0; pointer-events: none;
+  transform: scale(0.95);
+}
+
+/* ============ START SCREEN ============ */
+#start-screen {
+  background: radial-gradient(ellipse at center, #1a1a3a 0%, #0a0a14 70%);
+}
+.start-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  font-weight: 900;
+  background: linear-gradient(135deg, #ff3b5c, #ff9100, #ffd700);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-shadow: none;
+  margin-bottom: 0.5rem;
+  letter-spacing: 0.05em;
+}
+.start-subtitle {
+  font-size: 1.1rem;
+  color: var(--text-dim);
+  margin-bottom: 3rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+.player-count-selector {
+  display: flex; gap: 1rem; margin-bottom: 2rem;
+}
+.count-btn {
+  width: 64px; height: 64px;
+  border-radius: 16px;
+  border: 2px solid #ffffff20;
+  background: var(--surface);
+  color: var(--text);
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.5rem; font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+}
+.count-btn:hover { border-color: #ffffff50; transform: translateY(-2px); }
+.count-btn.active {
+  border-color: var(--gold);
+  background: #ffd70010;
+  box-shadow: 0 0 24px var(--gold-glow);
+  color: var(--gold);
+}
+.name-inputs {
+  display: flex; flex-direction: column; gap: 0.75rem;
+  margin-bottom: 2rem; width: 100%; max-width: 360px;
+}
+.name-row {
+  display: flex; align-items: center; gap: 0.75rem;
+}
+.name-row .dot {
+  width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0;
+}
+.name-row input {
+  flex: 1;
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  border: 2px solid #ffffff15;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 1rem;
+  font-family: 'Noto Sans SC', sans-serif;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.name-row input:focus { border-color: #ffffff40; }
+.name-row input::placeholder { color: #555; }
+.start-btn {
+  padding: 1rem 3rem;
+  border-radius: 50px;
+  border: none;
+  background: linear-gradient(135deg, #ff3b5c, #ff9100);
+  color: #fff;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.3rem; font-weight: 700;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 30px #ff3b5c40;
+}
+.start-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 40px #ff3b5c60;
+}
+.start-btn:active { transform: translateY(0); }
+
+/* ============ GAME SCREEN ============ */
+#game-screen {
+  background: radial-gradient(ellipse at center, #1a1a3a 0%, #0a0a14 70%);
+  padding: 1.5rem;
+}
+.game-top-bar {
+  position: absolute; top: 1rem; left: 1.5rem; right: 1.5rem;
+  display: flex; justify-content: space-between; align-items: center;
+  z-index: 10;
+}
+.round-indicator {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.9rem;
+  color: var(--text-dim);
+  letter-spacing: 0.15em;
+}
+.round-indicator span { color: var(--gold); font-weight: 700; }
+.question-zone {
+  display: flex; flex-direction: column; align-items: center;
+  margin-bottom: 1.5rem;
+}
+.question-label {
+  font-size: 0.85rem;
+  color: var(--text-dim);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+}
+.question-word {
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  font-weight: 900;
+  color: #fff;
+  text-shadow: 0 0 40px #ffffff30;
+  letter-spacing: 0.05em;
+  line-height: 1.2;
+  text-align: center;
+}
+.timer-ring-container {
+  position: relative;
+  width: 80px; height: 80px;
+  margin: 0.5rem 0;
+}
+.timer-ring {
+  transform: rotate(-90deg);
+  width: 80px; height: 80px;
+}
+.timer-ring .bg { fill: none; stroke: #ffffff10; stroke-width: 6; }
+.timer-ring .fg {
+  fill: none; stroke: var(--gold);
+  stroke-width: 6; stroke-linecap: round;
+  transition: stroke-dashoffset 0.1s linear, stroke 0.3s;
+}
+.timer-ring .fg.urgent { stroke: #ff3b5c; }
+.timer-text {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.8rem; font-weight: 700;
+  color: #fff;
+}
+.timer-text.urgent { color: #ff3b5c; animation: pulse 0.5s ease infinite; }
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.15); }
+}
+
+.players-grid {
+  display: grid;
+  gap: 1rem;
+  width: 100%;
+  max-width: 1200px;
+  flex: 1;
+}
+.players-grid.cols-2 { grid-template-columns: 1fr 1fr; }
+.players-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+.players-grid.cols-4 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+
+.player-card {
+  background: var(--surface);
+  border-radius: 20px;
+  border: 2px solid #ffffff10;
+  padding: 1.25rem;
+  display: flex; flex-direction: column;
+  align-items: center; gap: 0.75rem;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+.player-card::before {
+  content: '';
+  position: absolute; inset: 0;
+  opacity: 0; transition: opacity 0.3s;
+  border-radius: 20px;
+}
+.player-card.p1 { border-color: var(--p1); }
+.player-card.p1::before { background: var(--p1-bg); }
+.player-card.p2 { border-color: var(--p2); }
+.player-card.p2::before { background: var(--p2-bg); }
+.player-card.p3 { border-color: var(--p3); }
+.player-card.p3::before { background: var(--p3-bg); }
+.player-card.p4 { border-color: var(--p4); }
+.player-card.p4::before { background: var(--p4-bg); }
+.player-card.active::before { opacity: 1; }
+.player-card.active {
+  box-shadow: 0 0 30px var(--p1-glow);
+  border-color: var(--p1);
+}
+.player-card.p2.active { box-shadow: 0 0 30px var(--p2-glow); border-color: var(--p2); }
+.player-card.p3.active { box-shadow: 0 0 30px var(--p3-glow); border-color: var(--p3); }
+.player-card.p4.active { box-shadow: 0 0 30px var(--p4-glow); border-color: var(--p4); }
+.player-card.correct-flash {
+  animation: correctPulse 0.5s ease;
+}
+@keyframes correctPulse {
+  0% { transform: scale(1); }
+  30% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+.player-card.wrong-flash {
+  animation: wrongShake 0.4s ease;
+}
+@keyframes wrongShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-6px); }
+  80% { transform: translateX(6px); }
+}
+
+.player-header {
+  display: flex; align-items: center; gap: 0.5rem;
+  width: 100%;
+}
+.player-dot {
+  width: 12px; height: 12px; border-radius: 50%;
+  flex-shrink: 0;
+}
+.player-dot.p1 { background: var(--p1); box-shadow: 0 0 10px var(--p1); }
+.player-dot.p2 { background: var(--p2); box-shadow: 0 0 10px var(--p2); }
+.player-dot.p3 { background: var(--p3); box-shadow: 0 0 10px var(--p3); }
+.player-dot.p4 { background: var(--p4); box-shadow: 0 0 10px var(--p4); }
+.player-name {
+  font-weight: 700; font-size: 1.1rem;
+  flex: 1;
+}
+.player-score {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.5rem; font-weight: 900;
+}
+.player-score.p1 { color: var(--p1); }
+.player-score.p2 { color: var(--p2); }
+.player-score.p3 { color: var(--p3); }
+.player-score.p4 { color: var(--p4); }
+.player-input-wrap {
+  width: 100%; position: relative;
+}
+.player-input {
+  width: 100%;
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  border: 2px solid #ffffff15;
+  background: var(--surface2);
+  color: #fff;
+  font-size: 1.2rem;
+  font-family: 'Noto Sans SC', sans-serif;
+  outline: none;
+  text-align: center;
+  letter-spacing: 0.05em;
+  transition: all 0.2s;
+}
+.player-input:focus { border-color: #ffffff40; }
+.player-input.p1:focus { border-color: var(--p1); box-shadow: 0 0 15px var(--p1-glow); }
+.player-input.p2:focus { border-color: var(--p2); box-shadow: 0 0 15px var(--p2-glow); }
+.player-input.p3:focus { border-color: var(--p3); box-shadow: 0 0 15px var(--p3-glow); }
+.player-input.p4:focus { border-color: var(--p4); box-shadow: 0 0 15px var(--p4-glow); }
+.player-input.correct { border-color: #00e676 !important; background: #00e67615; }
+.player-input.wrong { border-color: #ff3b5c !important; background: #ff3b5c15; }
+.player-hint {
+  font-size: 0.75rem; color: var(--text-dim);
+  text-align: center;
+}
+.player-progress {
+  width: 100%; display: flex; gap: 4px;
+}
+.progress-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: #ffffff15;
+  transition: all 0.3s;
+}
+.progress-dot.done { background: #00e676; box-shadow: 0 0 6px #00e676; }
+.progress-dot.missed { background: #ff3b5c; }
+
+/* ============ RESULT SCREEN ============ */
+#result-screen {
+  background: radial-gradient(ellipse at center, #1a1a3a 0%, #0a0a14 70%);
+}
+.result-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 900;
+  margin-bottom: 2rem;
+  letter-spacing: 0.05em;
+}
+.result-title .winner-name {
+  background: linear-gradient(135deg, #ffd700, #ff9100);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.ranking-list {
+  display: flex; flex-direction: column; gap: 0.75rem;
+  width: 100%; max-width: 500px;
+  margin-bottom: 2rem;
+}
+.rank-item {
+  display: flex; align-items: center; gap: 1rem;
+  padding: 1rem 1.5rem;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 2px solid #ffffff10;
+  transition: all 0.3s;
+}
+.rank-item.winner {
+  border-color: var(--gold);
+  background: #ffd70008;
+  box-shadow: 0 0 30px var(--gold-glow);
+  animation: winnerGlow 2s ease infinite;
+}
+@keyframes winnerGlow {
+  0%, 100% { box-shadow: 0 0 20px var(--gold-glow); }
+  50% { box-shadow: 0 0 50px var(--gold-glow); }
+}
+.rank-num {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.5rem; font-weight: 900;
+  width: 40px; text-align: center;
+}
+.rank-num.gold { color: var(--gold); }
+.rank-num.silver { color: #c0c0c0; }
+.rank-num.bronze { color: #cd7f32; }
+.rank-info { flex: 1; }
+.rank-name { font-weight: 700; font-size: 1.1rem; }
+.rank-detail { font-size: 0.85rem; color: var(--text-dim); }
+.rank-score {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.3rem; font-weight: 700;
+}
+.restart-btn {
+  padding: 0.85rem 2.5rem;
+  border-radius: 50px;
+  border: 2px solid #ffffff30;
+  background: transparent;
+  color: var(--text);
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1rem; font-weight: 700;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+.restart-btn:hover {
+  border-color: #fff;
+  background: #ffffff10;
+}
+
+/* ============ PARTICLES ============ */
+.particle {
+  position: fixed;
+  pointer-events: none;
+  z-index: 100;
+  animation: particleFly 1s ease-out forwards;
+}
+@keyframes particleFly {
+  0% { opacity: 1; transform: translate(0, 0) scale(1); }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0); }
+}
+
+/* ============ CONFETTI ============ */
+.confetti-piece {
+  position: fixed;
+  pointer-events: none;
+  z-index: 100;
+  animation: confettiFall var(--duration) ease-in forwards;
+}
+@keyframes confettiFall {
+  0% { opacity: 1; transform: translateY(-10vh) rotate(0deg); }
+  100% { opacity: 0; transform: translateY(110vh) rotate(var(--rot)); }
+}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width: 768px) {
+  .players-grid.cols-4 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+  .players-grid.cols-3 { grid-template-columns: 1fr; grid-template-rows: auto; }
+  .player-card { padding: 0.75rem; }
+  .question-word { font-size: 2rem; }
+  .timer-ring-container { width: 60px; height: 60px; }
+  .timer-ring { width: 60px; height: 60px; }
+  .timer-text { font-size: 1.4rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- START SCREEN -->
+<div id="start-screen" class="screen">
+  <h1 class="start-title">WORD ARENA</h1>
+  <p class="start-subtitle">英语单词PK大擂台</p>
+  <div class="player-count-selector">
+    <button class="count-btn active" data-count="2">2P</button>
+    <button class="count-btn" data-count="3">3P</button>
+    <button class="count-btn" data-count="4">4P</button>
+  </div>
+  <div class="name-inputs" id="name-inputs">
+    <div class="name-row"><span class="dot" style="background:var(--p1);box-shadow:0 0 10px var(--p1)"></span><input type="text" placeholder="玩家 1" maxlength="8" data-p="1"></div>
+    <div class="name-row"><span class="dot" style="background:var(--p2);box-shadow:0 0 10px var(--p2)"></span><input type="text" placeholder="玩家 2" maxlength="8" data-p="2"></div>
+  </div>
+  <button class="start-btn" id="start-btn">开 始 PK</button>
+</div>
+
+<!-- GAME SCREEN -->
+<div id="game-screen" class="screen hidden">
+  <div class="game-top-bar">
+    <div class="round-indicator">第 <span id="round-num">1</span> / 10 题</div>
+  </div>
+  <div class="question-zone">
+    <div class="question-label">请拼写以下单词</div>
+    <div class="question-word" id="question-word"></div>
+    <div class="timer-ring-container">
+      <svg class="timer-ring" viewBox="0 0 80 80">
+        <circle class="bg" cx="40" cy="40" r="34"/>
+        <circle class="fg" id="timer-fg" cx="40" cy="40" r="34"
+          stroke-dasharray="213.6" stroke-dashoffset="0"/>
+      </svg>
+      <div class="timer-text" id="timer-text">6</div>
+    </div>
+  </div>
+  <div class="players-grid" id="players-grid"></div>
+</div>
+
+<!-- RESULT SCREEN -->
+<div id="result-screen" class="screen hidden">
+  <div class="result-title">🏆 <span class="winner-name" id="winner-name"></span> 获胜！</div>
+  <div class="ranking-list" id="ranking-list"></div>
+  <button class="restart-btn" id="restart-btn">再来一局</button>
+</div>
+
+<script>
+const WORDS = [
+  { en: 'devoted', zh: '奉献的' },
+  { en: 'persistent', zh: '坚持不懈的' },
+  { en: 'committed', zh: '尽心尽力的' },
+  { en: 'selfless', zh: '无私的' },
+  { en: 'determined', zh: '坚定的' },
+  { en: 'inspiring', zh: '鼓舞人心的' },
+  { en: 'responsible', zh: '有责任感的' },
+  { en: 'courageous', zh: '勇敢的' },
+  { en: 'thoughtful', zh: '深思熟虑的；体贴的' },
+  { en: 'strong-minded', zh: '意志坚定的' },
+];
+
+const PLAYER_COLORS = ['p1', 'p2', 'p3', 'p4'];
+const PLAYER_COLORS_HEX = ['#ff3b5c', '#00c6ff', '#00e676', '#ff9100'];
+const TIME_PER_QUESTION = 6;
+const TOTAL_QUESTIONS = 10;
+
+let state = {
+  playerCount: 2,
+  playerNames: [],
+  scores: [],
+  times: [],
+  currentQuestion: 0,
+  questionOrder: [],
+  timerInterval: null,
+  timeLeft: 0,
+  questionStartTime: 0,
+  answered: false,
+  gameOver: false,
+};
+
+// ============ DOM REFS ============
+const $startScreen = document.getElementById('start-screen');
+const $gameScreen = document.getElementById('game-screen');
+const $resultScreen = document.getElementById('result-screen');
+const $nameInputs = document.getElementById('name-inputs');
+const $playersGrid = document.getElementById('players-grid');
+const $questionWord = document.getElementById('question-word');
+const $timerFg = document.getElementById('timer-fg');
+const $timerText = document.getElementById('timer-text');
+const $roundNum = document.getElementById('round-num');
+const $winnerName = document.getElementById('winner-name');
+const $rankingList = document.getElementById('ranking-list');
+
+// ============ START SCREEN ============
+document.querySelectorAll('.count-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.count-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const count = parseInt(btn.dataset.count);
+    state.playerCount = count;
+    renderNameInputs(count);
+  });
+});
+
+function renderNameInputs(count) {
+  $nameInputs.innerHTML = '';
+  for (let i = 0; i < count; i++) {
+    const row = document.createElement('div');
+    row.className = 'name-row';
+    row.innerHTML = `
+      <span class="dot" style="background:${PLAYER_COLORS_HEX[i]};box-shadow:0 0 10px ${PLAYER_COLORS_HEX[i]}"></span>
+      <input type="text" placeholder="玩家 ${i + 1}" maxlength="8" data-p="${i}">
+    `;
+    $nameInputs.appendChild(row);
+  }
+}
+
+document.getElementById('start-btn').addEventListener('click', startGame);
+
+function startGame() {
+  const inputs = $nameInputs.querySelectorAll('input');
+  state.playerNames = [];
+  inputs.forEach((inp, i) => {
+    state.playerNames.push(inp.value.trim() || `玩家 ${i + 1}`);
+  });
+  state.scores = new Array(state.playerCount).fill(0);
+  state.times = new Array(state.playerCount).fill(0);
+  state.currentQuestion = 0;
+  state.gameOver = false;
+
+  // Shuffle questions
+  state.questionOrder = [...Array(TOTAL_QUESTIONS).keys()];
+  for (let i = state.questionOrder.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [state.questionOrder[i], state.questionOrder[j]] = [state.questionOrder[j], state.questionOrder[i]];
+  }
+
+  renderGameBoard();
+  showScreen('game');
+  setTimeout(() => loadQuestion(), 600);
+}
+
+// ============ GAME BOARD ============
+function renderGameBoard() {
+  $playersGrid.className = 'players-grid';
+  if (state.playerCount === 2) $playersGrid.classList.add('cols-2');
+  else if (state.playerCount === 3) $playersGrid.classList.add('cols-3');
+  else $playersGrid.classList.add('cols-4');
+
+  $playersGrid.innerHTML = '';
+  for (let i = 0; i < state.playerCount; i++) {
+    const card = document.createElement('div');
+    card.className = `player-card ${PLAYER_COLORS[i]}`;
+    card.id = `player-card-${i}`;
+    card.innerHTML = `
+      <div class="player-header">
+        <span class="player-dot ${PLAYER_COLORS[i]}"></span>
+        <span class="player-name">${state.playerNames[i]}</span>
+        <span class="player-score ${PLAYER_COLORS[i]}" id="score-${i}">0</span>
+      </div>
+      <div class="player-input-wrap">
+        <input type="text" class="player-input ${PLAYER_COLORS[i]}" id="input-${i}"
+          placeholder="输入英文单词..." autocomplete="off" autocorrect="off" spellcheck="false">
+      </div>
+      <div class="player-hint">按 Enter 提交</div>
+      <div class="player-progress" id="progress-${i}">
+        ${'<span class="progress-dot"></span>'.repeat(TOTAL_QUESTIONS)}
+      </div>
+    `;
+    $playersGrid.appendChild(card);
+
+    const input = card.querySelector('.player-input');
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        handleSubmit(i, input.value.trim());
+      }
+    });
+    input.addEventListener('focus', () => {
+      document.querySelectorAll('.player-card').forEach(c => c.classList.remove('active'));
+      card.classList.add('active');
+    });
+  }
+}
+
+// ============ QUESTION LOGIC ============
+function loadQuestion() {
+  if (state.currentQuestion >= TOTAL_QUESTIONS) {
+    endGame();
+    return;
+  }
+
+  state.answered = false;
+  const wordIdx = state.questionOrder[state.currentQuestion];
+  const word = WORDS[wordIdx];
+  $questionWord.textContent = word.zh;
+  $roundNum.textContent = state.currentQuestion + 1;
+
+  // Reset inputs
+  for (let i = 0; i < state.playerCount; i++) {
+    const input = document.getElementById(`input-${i}`);
+    if (input) {
+      input.value = '';
+      input.className = `player-input ${PLAYER_COLORS[i]}`;
+      input.disabled = false;
+      input.focus();
+    }
+    const card = document.getElementById(`player-card-${i}`);
+    if (card) card.classList.remove('correct-flash', 'wrong-flash');
+  }
+
+  // Focus first player
+  const firstInput = document.getElementById('input-0');
+  if (firstInput) firstInput.focus();
+
+  // Start timer
+  state.timeLeft = TIME_PER_QUESTION;
+  state.questionStartTime = Date.now();
+  updateTimerDisplay();
+  startTimer();
+}
+
+function startTimer() {
+  clearInterval(state.timerInterval);
+  const circumference = 213.6;
+  $timerFg.style.strokeDashoffset = '0';
+  $timerFg.classList.remove('urgent');
+  $timerText.classList.remove('urgent');
+
+  state.timerInterval = setInterval(() => {
+    state.timeLeft -= 0.1;
+    if (state.timeLeft <= 0) {
+      state.timeLeft = 0;
+      clearInterval(state.timerInterval);
+      if (!state.answered) handleTimeout();
+    }
+    updateTimerDisplay();
+  }, 100);
+}
+
+function updateTimerDisplay() {
+  const circumference = 213.6;
+  const offset = circumference * (1 - state.timeLeft / TIME_PER_QUESTION);
+  $timerFg.style.strokeDashoffset = offset;
+  $timerText.textContent = Math.ceil(state.timeLeft);
+
+  if (state.timeLeft <= 2) {
+    $timerFg.classList.add('urgent');
+    $timerText.classList.add('urgent');
+  }
+}
+
+function handleSubmit(playerIdx, answer) {
+  if (state.answered || state.gameOver) return;
+
+  const wordIdx = state.questionOrder[state.currentQuestion];
+  const correctAnswer = WORDS[wordIdx].en.toLowerCase();
+  const userAnswer = answer.toLowerCase();
+
+  const input = document.getElementById(`input-${playerIdx}`);
+  const card = document.getElementById(`player-card-${playerIdx}`);
+
+  if (userAnswer === correctAnswer) {
+    // Correct!
+    state.answered = true;
+    clearInterval(state.timerInterval);
+    const elapsed = (Date.now() - state.questionStartTime) / 1000;
+    state.scores[playerIdx]++;
+    state.times[playerIdx] += elapsed;
+
+    // Visual feedback
+    input.classList.add('correct');
+    card.classList.add('correct-flash');
+    document.getElementById(`score-${playerIdx}`).textContent = state.scores[playerIdx];
+
+    // Update progress
+    const progressDots = document.querySelectorAll(`#progress-${playerIdx} .progress-dot`);
+    if (progressDots[state.currentQuestion]) progressDots[state.currentQuestion].classList.add('done');
+
+    // Particles
+    spawnParticles(card);
+
+    // Disable all inputs
+    for (let i = 0; i < state.playerCount; i++) {
+      document.getElementById(`input-${i}`).disabled = true;
+    }
+
+    // Next question after delay
+    setTimeout(() => {
+      state.currentQuestion++;
+      loadQuestion();
+    }, 800);
+
+  } else if (userAnswer.length > 0) {
+    // Wrong
+    input.classList.add('wrong');
+    card.classList.add('wrong-flash');
+    setTimeout(() => {
+      input.classList.remove('wrong');
+      card.classList.remove('wrong-flash');
+    }, 400);
+  }
+}
+
+function handleTimeout() {
+  state.answered = true;
+  // Mark as missed for all players
+  for (let i = 0; i < state.playerCount; i++) {
+    const progressDots = document.querySelectorAll(`#progress-${i} .progress-dot`);
+    if (progressDots[state.currentQuestion]) progressDots[state.currentQuestion].classList.add('missed');
+    document.getElementById(`input-${i}`).disabled = true;
+  }
+  setTimeout(() => {
+    state.currentQuestion++;
+    loadQuestion();
+  }, 600);
+}
+
+// ============ END GAME ============
+function endGame() {
+  state.gameOver = true;
+  clearInterval(state.timerInterval);
+
+  // Build ranking
+  const players = state.playerNames.map((name, i) => ({
+    name, score: state.scores[i], time: state.times[i], idx: i
+  }));
+  players.sort((a, b) => {
+    if (b.score !== a.score) return b.score - a.score;
+    return a.time - b.time;
+  });
+
+  $winnerName.textContent = players[0].name;
+  $rankingList.innerHTML = '';
+  const medals = ['gold', 'silver', 'bronze'];
+  players.forEach((p, rank) => {
+    const div = document.createElement('div');
+    div.className = 'rank-item';
+    if (rank === 0) div.classList.add('winner');
+    const medalClass = rank < 3 ? medals[rank] : '';
+    div.innerHTML = `
+      <span class="rank-num ${medalClass}">#${rank + 1}</span>
+      <span class="player-dot ${PLAYER_COLORS[p.idx]}" style="display:inline-block;width:12px;height:12px;border-radius:50%;flex-shrink:0;"></span>
+      <div class="rank-info">
+        <div class="rank-name">${p.name}</div>
+        <div class="rank-detail">用时 ${p.time.toFixed(1)}s</div>
+      </div>
+      <span class="rank-score">${p.score} 分</span>
+    `;
+    $rankingList.appendChild(div);
+  });
+
+  showScreen('result');
+  spawnConfetti();
+}
+
+// ============ PARTICLES ============
+function spawnParticles(el) {
+  const rect = el.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  const colors = ['#ffd700', '#ff9100', '#ff3b5c', '#00e676', '#00c6ff', '#fff'];
+
+  for (let i = 0; i < 20; i++) {
+    const particle = document.createElement('div');
+    particle.className = 'particle';
+    const angle = Math.random() * Math.PI * 2;
+    const dist = 40 + Math.random() * 80;
+    particle.style.cssText = `
+      left: ${cx}px; top: ${cy}px;
+      width: ${4 + Math.random() * 8}px;
+      height: ${4 + Math.random() * 8}px;
+      background: ${colors[Math.floor(Math.random() * colors.length)]};
+      border-radius: 50%;
+      --dx: ${Math.cos(angle) * dist}px;
+      --dy: ${Math.sin(angle) * dist}px;
+    `;
+    document.body.appendChild(particle);
+    setTimeout(() => particle.remove(), 1000);
+  }
+}
+
+function spawnConfetti() {
+  const colors = ['#ff3b5c', '#00c6ff', '#00e676', '#ff9100', '#ffd700', '#ff6b9d', '#7cff6b'];
+  for (let i = 0; i < 60; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.cssText = `
+      left: ${Math.random() * 100}vw;
+      top: -5vh;
+      width: ${6 + Math.random() * 10}px;
+      height: ${6 + Math.random() * 14}px;
+      background: ${colors[Math.floor(Math.random() * colors.length)]};
+      border-radius: ${Math.random() > 0.5 ? '50%' : '2px'};
+      --duration: ${2 + Math.random() * 3}s;
+      --rot: ${Math.random() * 720 - 360}deg;
+      animation-delay: ${Math.random() * 0.8}s;
+    `;
+    document.body.appendChild(piece);
+    setTimeout(() => piece.remove(), 4000);
+  }
+}
+
+// ============ SCREEN SWITCHING ============
+function showScreen(name) {
+  [$startScreen, $gameScreen, $resultScreen].forEach(s => s.classList.add('hidden'));
+  if (name === 'start') $startScreen.classList.remove('hidden');
+  else if (name === 'game') $gameScreen.classList.remove('hidden');
+  else if (name === 'result') $resultScreen.classList.remove('hidden');
+}
+
+// ============ RESTART ============
+document.getElementById('restart-btn').addEventListener('click', () => {
+  showScreen('start');
+});
+
+// ============ KEYBOARD SHORTCUT ============
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !state.gameOver && !state.answered) {
+    // Find which input is focused
+    const activeEl = document.activeElement;
+    if (activeEl && activeEl.classList.contains('player-input')) {
+      const playerIdx = parseInt(activeEl.id.split('-')[1]);
+      handleSubmit(playerIdx, activeEl.value.trim());
+    }
+  }
+});
+</script>
+</body>
+</html>
